@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Committa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@300;400;500;600&family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Almendra:wght@400;700&family=Cardo:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { background:#f0ebe0; }
+body { background:#f0ebe0; overflow-x:hidden; }
+a { color:inherit; text-decoration:none; }
+
+.top-nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; justify-content:center; align-items:center;
+  padding:1.4rem 2.4rem;
+  color:#1c1814;
+  mix-blend-mode:difference;
+  filter:invert(0);
+}
+.top-nav .links { display:flex; gap:2.4rem; }
+.top-nav .links a {
+  font-family:'Cinzel'; font-size:0.78rem; letter-spacing:0.22em;
+  text-transform:uppercase; opacity:0.85; transition:opacity 0.3s;
+  color:#f4ede0;
+}
+.top-nav .links a:hover { opacity:1; }
+
+#scroll-container { position:relative; height:600vh; }
+
+#sticky-stage {
+  position:sticky; top:0;
+  width:100vw; height:100vh;
+  overflow:hidden;
+  background:#f0ebe0;
+}
+
+/* Phase 1 — cube */
+#spline-layer { position:absolute; inset:0; z-index:1; }
+#spline-layer spline-viewer { width:100%; height:100%; display:block; }
+
+#left-cover {
+  position:absolute;
+  top:35vh; left:0;
+  width:48vw; height:30vh;
+  background:#f0ebe0;
+  opacity:0;
+  z-index:2;
+  will-change:opacity;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:1.4rem 3.6vw 1.4rem 5vw;
+}
+.lc-body {
+  font-family:'Cinzel', serif;
+  font-style:normal;
+  font-weight:700;
+  font-size:clamp(0.85rem, 1.05vw, 1.05rem);
+  line-height:1.7;
+  letter-spacing:0.03em;
+  color:#1c1814;
+  opacity:0;
+}
+.lc-body p { margin-bottom:0.6em; }
+.lc-body p:last-child { margin-bottom:0; }
+.lc-body strong { font-weight:700; color:#1c1814; }
+
+/* Phase 2 — globe scene */
+#globe-scene {
+  position:absolute; inset:0; z-index:3;
+  background:#000000;
+  opacity:0;
+  will-change:opacity;
+  display:flex;
+  align-items:center;
+}
+#globe-canvas {
+  position:absolute;
+  top:0; right:-4vw;
+  width:60vw;
+  height:100vh;
+  display:block;
+  pointer-events:none;
+  transform:translateY(110vh);
+  will-change:transform;
+}
+.gs-text {
+  position:relative;
+  z-index:2;
+  margin-left:11vw;
+  max-width:36vw;
+  color:#f8f4ea;
+  font-family:'Inter', sans-serif;
+  font-weight:300;
+  font-size:clamp(0.95rem, 1.1vw, 1.1rem);
+  line-height:1.7;
+  letter-spacing:0.005em;
+  opacity:0;
+  transform:translateY(20px);
+  will-change:opacity, transform;
+}
+.gs-text p { margin-bottom:1.4em; }
+.gs-text p:last-child { margin-bottom:0; font-weight:400; }
+.gs-title {
+  font-family:'Cinzel', serif;
+  font-weight:500;
+  font-size:clamp(1.6rem, 2.6vw, 2.6rem);
+  letter-spacing:0.04em;
+  color:#f8f4ea;
+  margin-bottom:1.8rem;
+}
+.gs-grape {
+  display:inline-block;
+  margin-left:0.18em;
+}
+.gs-grape .ch {
+  display:inline-block;
+  min-width:0.62em;
+  text-align:center;
+  line-height:1;
+}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<div id="scroll-container">
+  <div id="sticky-stage">
+
+    <!-- Phase 1 — cube -->
+    <div id="spline-layer">
+      <spline-viewer url="https://prod.spline.design/PG8gzHmf6pOHJ18H/scene.splinecode"></spline-viewer>
+    </div>
+
+    <!-- Text overlay -->
+    <div id="left-cover">
+      <div class="lc-body">
+        <p><strong>Built for <span style="color:#4a90d9;">productivity</span>,</strong> Committa is where any expenisve idea becomes an intelligently simple and affordable reality.</p>
+        <p>We design and build the digital backbone that lets anyone and anything move faster, think clearer, and grow without friction.</p>
+        <p>From custom CRMs and internal company systems to websites, personal apps, and full course platforms for coaches, entrepreneurs, and public speakers — every project is crafted to fit the way you actually work.</p>
+        <p>Incorporate <strong>AI designed to be simple, direct, and unmistakably yours,</strong> so you focus on results, not complexity. We are here to make your complex ideas a little simpler, creating your tools to feel less like software and more like <strong>leverage.</strong></p>
+      </div>
+    </div>
+
+    <!-- Phase 2 — black scene with spinning globe + text -->
+    <div id="globe-scene">
+      <canvas id="globe-canvas"></canvas>
+      <div class="gs-text">
+        <h2 class="gs-title">Introducing <span class="gs-grape" id="grapeWord"></span></h2>
+        <p>We are building systems that connect our clients with each other fast, adaptively, and with no international borders. Use it to expand your business securely.</p>
+        <p>Work with us and join a community of people and companies all around the world. Your service/product will be assessed and any other user will be introduced to your company if it matches their search.</p>
+        <p>Grow with Committa.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* Phase 1 — text fades in on first scroll */
+const lcTL = gsap.timeline({
+  scrollTrigger: {
+    trigger: '#scroll-container',
+    start: 'top top-=1',
+    toggleActions: 'play none none reverse',
+  }
+});
+lcTL.to('#left-cover', { opacity: 1, duration: 0.6, ease: 'power2.out' })
+    .to('.lc-body',    { opacity: 1, duration: 0.9, ease: 'power2.out' }, '>-0.05');
+
+/* Phase 2 — fade into pure black space (nothing visible) */
+gsap.to('#globe-scene', {
+  opacity: 1,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#scroll-container',
+    start: '25% top',
+    end: '45% top',
+    scrub: 1,
+  }
+});
+
+/* Phase 3 — Earth rises up from below the screen */
+gsap.to('#globe-canvas', {
+  y: 0,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#scroll-container',
+    start: '50% top',
+    end: '80% top',
+    scrub: 1.2,
+  }
+});
+
+/* Phase 4 — text fades in once Earth has settled */
+gsap.to('.gs-text', {
+  opacity: 1,
+  y: 0,
+  ease: 'power2.out',
+  scrollTrigger: {
+    trigger: '#scroll-container',
+    start: '80% top',
+    end: '94% top',
+    scrub: 1,
+  }
+});
+
+/* Three.js spinning earth */
+(function initEarth() {
+  const canvas = document.getElementById('globe-canvas');
+  if (!canvas || !window.THREE) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.z = 7.6;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+  const loader = new THREE.TextureLoader();
+  loader.crossOrigin = 'anonymous';
+  const earthTex  = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+  const cloudsTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_2048.png');
+  if (earthTex.colorSpace !== undefined) earthTex.colorSpace = THREE.SRGBColorSpace;
+
+  /* 2-step gradient — hard cel-shaded bands */
+  const toonGrad = new Uint8Array([130, 255]);
+  const gradTex = new THREE.DataTexture(toonGrad, 2, 1, THREE.RedFormat);
+  gradTex.needsUpdate = true;
+  gradTex.magFilter = THREE.NearestFilter;
+  gradTex.minFilter = THREE.NearestFilter;
+
+  /* Earth — heavily posterized + recolored so oceans go bold blue,
+     land goes punchy green/orange, like a hand-drawn map */
+  const earthMat = new THREE.MeshToonMaterial({
+    map: earthTex,
+    gradientMap: gradTex,
+  });
+  earthMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+       vec3 _c = diffuseColor.rgb;
+
+       // Detect ocean (blue-dominant) vs land
+       float _isLand = step(_c.b, max(_c.r, _c.g) + 0.02);
+
+       // Stylised land palette: warm green / sand
+       float _veg = clamp((_c.g - _c.r) * 2.0 + 0.5, 0.0, 1.0);
+       vec3 _land = mix(
+         vec3(0.86, 0.74, 0.42),  // sand / desert
+         vec3(0.32, 0.62, 0.28),  // green
+         _veg
+       );
+
+       // Stylised ocean palette: deep cartoon blue
+       vec3 _ocean = vec3(0.18, 0.45, 0.85);
+
+       diffuseColor.rgb = mix(_ocean, _land, _isLand);
+
+       // Posterise to flatten gradients
+       float _lv = 3.0;
+       diffuseColor.rgb = floor(diffuseColor.rgb * _lv + 0.5) / _lv;`
+    );
+  };
+  /* Tilted parent group — leans north pole toward camera so
+     Antarctica stays hidden no matter where the spin is */
+  const earthGroup = new THREE.Group();
+  earthGroup.rotation.x = 0.45;
+  scene.add(earthGroup);
+
+  const earth = new THREE.Mesh(
+    new THREE.SphereGeometry(1.32, 96, 96),
+    earthMat
+  );
+  earth.rotation.z = 0.18;
+  earth.rotation.y = -1.4;
+  earthGroup.add(earth);
+
+  /* Clouds — pure bright white, simplified */
+  const clouds = new THREE.Mesh(
+    new THREE.SphereGeometry(1.34, 96, 96),
+    new THREE.MeshBasicMaterial({
+      map: cloudsTex,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    })
+  );
+  earth.add(clouds);
+
+  /* Bold cartoon outline */
+  const outline = new THREE.Mesh(
+    new THREE.SphereGeometry(1.40, 64, 64),
+    new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide })
+  );
+  scene.add(outline);
+
+  /* Lighting — key + strong ambient so dark side stays colourful */
+  const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+  sun.position.set(-4, 2.2, 4);
+  scene.add(sun);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+
+  /* ── City connections ───────────────────────────────── */
+  const SPHERE_R = 1.32;
+  const cities = [
+    { lat:40.71, lon:-74.00 }, // New York
+    { lat:51.51, lon:-0.13  }, // London
+    { lat:35.68, lon:139.69 }, // Tokyo
+    { lat:-33.87, lon:151.21}, // Sydney
+    { lat:-23.55, lon:-46.63}, // Sao Paulo
+    { lat:30.04, lon:31.24  }, // Cairo
+    { lat:19.07, lon:72.88  }, // Mumbai
+    { lat:6.52,  lon:3.38   }, // Lagos
+    { lat:19.43, lon:-99.13 }, // Mexico City
+    { lat:55.75, lon:37.62  }, // Moscow
+    { lat:39.90, lon:116.40 }, // Beijing
+    { lat:48.85, lon:2.35   }, // Paris
+    { lat:1.35,  lon:103.82 }, // Singapore
+    { lat:25.20, lon:55.27  }, // Dubai
+    { lat:34.05, lon:-118.24}, // Los Angeles
+    { lat:-34.60, lon:-58.38}, // Buenos Aires
+    { lat:59.33, lon:18.06  }, // Stockholm
+    { lat:13.75, lon:100.50 }, // Bangkok
+    { lat:41.90, lon:12.50  }, // Rome
+    { lat:-26.20, lon:28.04 }, // Johannesburg
+  ];
+
+  function latLonToVec3(lat, lon, r) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    return new THREE.Vector3(
+      -r * Math.sin(phi) * Math.cos(theta),
+       r * Math.cos(phi),
+       r * Math.sin(phi) * Math.sin(theta)
+    );
+  }
+
+  const ARC_COLOR = 0xfff1b8;
+  const TUBE_RADIAL = 6;
+  const TUBE_SEGS = 80;
+  const INDICES_PER_SEG = TUBE_RADIAL * 2 * 3;
+  const TOTAL_INDICES = TUBE_SEGS * INDICES_PER_SEG;
+
+  const arcs = [];
+
+  function spawnArc() {
+    let a = cities[Math.floor(Math.random() * cities.length)];
+    let b = cities[Math.floor(Math.random() * cities.length)];
+    if (a === b) return;
+
+    const p1 = latLonToVec3(a.lat, a.lon, SPHERE_R);
+    const p2 = latLonToVec3(b.lat, b.lon, SPHERE_R);
+    const dist = p1.distanceTo(p2);
+    const mid = p1.clone().add(p2).multiplyScalar(0.5)
+                  .normalize().multiplyScalar(SPHERE_R + dist * 0.32);
+
+    const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+    const tubeGeo = new THREE.TubeGeometry(curve, TUBE_SEGS, 0.006, TUBE_RADIAL, false);
+    const tubeMat = new THREE.MeshBasicMaterial({
+      color: ARC_COLOR,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const tube = new THREE.Mesh(tubeGeo, tubeMat);
+    tube.geometry.setDrawRange(0, 0);
+    earth.add(tube);
+
+    const dotMat = new THREE.MeshBasicMaterial({
+      color: ARC_COLOR, transparent: true, opacity: 0,
+    });
+    const dotGeo = new THREE.SphereGeometry(0.018, 12, 12);
+    const dot1 = new THREE.Mesh(dotGeo, dotMat);
+    const dot2 = new THREE.Mesh(dotGeo, dotMat);
+    dot1.position.copy(p1);
+    dot2.position.copy(p2);
+    earth.add(dot1);
+    earth.add(dot2);
+
+    arcs.push({
+      tube, dot1, dot2, tubeMat, dotMat,
+      state: 'drawing', t: 0,
+      drawSpeed: 1.6, holdTime: 0.9, fadeSpeed: 1.0,
+    });
+  }
+
+  function updateArcs(dt) {
+    for (let i = arcs.length - 1; i >= 0; i--) {
+      const a = arcs[i];
+      a.t += dt;
+
+      if (a.state === 'drawing') {
+        const p = Math.min(1, a.t * a.drawSpeed);
+        const segs = Math.floor(p * TUBE_SEGS);
+        a.tube.geometry.setDrawRange(0, segs * INDICES_PER_SEG);
+        a.dotMat.opacity = p;
+        if (p >= 1) { a.state = 'holding'; a.t = 0; }
+      } else if (a.state === 'holding') {
+        if (a.t >= a.holdTime) { a.state = 'fading'; a.t = 0; }
+      } else if (a.state === 'fading') {
+        const o = Math.max(0, 1 - a.t * a.fadeSpeed);
+        a.tubeMat.opacity = 0.95 * o;
+        a.dotMat.opacity = o;
+        if (o <= 0) {
+          earth.remove(a.tube, a.dot1, a.dot2);
+          a.tube.geometry.dispose();
+          a.tubeMat.dispose();
+          a.dotMat.dispose();
+          arcs.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  let spawnTimer = 0;
+  const SPAWN_INTERVAL = 0.55;
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+  function tick() {
+    const dt = Math.min(clock.getDelta(), 0.1);
+    earth.rotation.y  += 0.0022;
+    clouds.rotation.y += 0.00045;
+
+    spawnTimer += dt;
+    if (spawnTimer >= SPAWN_INTERVAL) { spawnTimer = 0; spawnArc(); }
+    updateArcs(dt);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ── "Grape" letter scramble — same vibe as landing-page COMMITTA ─── */
+(function initGrape() {
+  const word = document.getElementById('grapeWord');
+  if (!word) return;
+
+  const CINZEL    = 'Cinzel, "Times New Roman", serif';
+  const FRAKTUR   = '"UnifrakturMaguntia", cursive';
+  const FELL      = '"IM Fell English", "Times New Roman", serif';
+  const CORMORANT = '"Cormorant Garamond", Georgia, serif';
+  const ALMENDRA  = 'Almendra, Georgia, serif';
+  const CARDO     = 'Cardo, Georgia, serif';
+  const TIMES     = '"Times New Roman", serif';
+  const GEORGIA   = 'Georgia, serif';
+
+  const VARS = {
+    G: [
+      ['G', CINZEL],    ['G', FRAKTUR],   ['G', FELL],
+      ['Ɠ', TIMES],     ['Γ', CORMORANT], ['ᚷ', TIMES],
+      ['G', ALMENDRA],  ['G', CARDO],     ['G', GEORGIA],
+    ],
+    R: [
+      ['R', CINZEL],    ['R', FRAKTUR],   ['ᚱ', TIMES],
+      ['Ρ', CORMORANT], ['Я', TIMES],     ['R', FELL],
+      ['R', ALMENDRA],  ['R', CARDO],     ['ʀ', CORMORANT],
+    ],
+    A: [
+      ['A', CINZEL],    ['A', FRAKTUR],   ['ᚨ', TIMES],
+      ['A', FELL],      ['∆', TIMES],     ['Λ', CORMORANT],
+      ['A', ALMENDRA],  ['Α', TIMES],     ['A', CARDO], ['ᚫ', TIMES],
+    ],
+    P: [
+      ['P', CINZEL],    ['P', FRAKTUR],   ['ᛈ', TIMES],
+      ['P', FELL],      ['Ρ', CORMORANT], ['П', TIMES],
+      ['P', ALMENDRA],  ['P', CARDO],     ['p', CORMORANT],
+    ],
+    E: [
+      ['E', CINZEL],    ['E', FRAKTUR],   ['ᛖ', TIMES],
+      ['E', FELL],      ['Ε', CORMORANT], ['Ǝ', TIMES],
+      ['E', ALMENDRA],  ['E', CARDO],     ['€', TIMES], ['Σ', TIMES],
+    ],
+  };
+
+  const WORD = 'GRAPE';
+  const letters = WORD.split('').map((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'ch';
+    span.textContent = ch;
+    span.style.fontFamily = CINZEL;
+    word.appendChild(span);
+    return {
+      el: span,
+      base: ch,
+      vars: VARS[ch] || [[ch, CINZEL]],
+      timer: 0,
+      interval: 70 + Math.random() * 80,
+      flashUntil: 0,
+      settled: false,
+      settleAt: 0,
+      idx: 0,
+    };
+  });
+
+  let running = false;
+  let allSettledAt = 0;
+  let last = performance.now();
+
+  function startCycle() {
+    const now = performance.now();
+    letters.forEach((lt, i) => {
+      lt.settled = false;
+      lt.timer = 0;
+      lt.interval = 70 + Math.random() * 80;
+      lt.settleAt = now + 1300 + i * 110 + Math.random() * 350;
+      lt.idx = Math.floor(Math.random() * lt.vars.length);
+    });
+    allSettledAt = 0;
+    running = true;
+  }
+
+  function tick(now) {
+    const dt = now - last;
+    last = now;
+
+    if (running) {
+      letters.forEach(lt => {
+        lt.timer += dt;
+        if (!lt.settled) {
+          if (lt.timer >= lt.interval) {
+            lt.timer = 0;
+            lt.interval = 60 + Math.random() * 80;
+            if (now >= lt.settleAt && Math.random() < 0.32) {
+              lt.el.textContent = lt.base;
+              lt.el.style.fontFamily = CINZEL;
+              lt.settled = true;
+            } else {
+              lt.idx = Math.floor(Math.random() * lt.vars.length);
+              const [c, f] = lt.vars[lt.idx];
+              lt.el.textContent = c;
+              lt.el.style.fontFamily = f;
+            }
+          }
+        }
+      });
+
+      if (letters.every(l => l.settled)) {
+        if (!allSettledAt) allSettledAt = now;
+        if (now - allSettledAt > 4500) startCycle();
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* Kick off (or restart) when the gs-text section enters view */
+  if (window.ScrollTrigger) {
+    ScrollTrigger.create({
+      trigger: '#scroll-container',
+      start: '78% top',
+      onEnter: startCycle,
+      onEnterBack: startCycle,
+    });
+  } else {
+    startCycle();
+  }
+})();
+</script>
+
+</body>
+</html>

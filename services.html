@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services — Committa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.90/build/spline-viewer.js"></script>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; background:#f0ebe0; overflow:hidden; }
+a { color:inherit; text-decoration:none; }
+
+/* ── Top bar ───────────────────────────────────────────────────────── */
+.top-bar {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:1.4rem 2.4rem 1.4rem 1.2rem;
+  color:#1c1814;
+  mix-blend-mode:difference;
+}
+.status-bar {
+  display:flex; gap:2rem; align-items:center;
+  font-family:'Inter', sans-serif;
+  font-size:0.7rem;
+  font-weight:600;
+  letter-spacing:0.12em;
+  color:#f0ebe0;
+  text-transform:uppercase;
+}
+.status-bar .dot { color:#f0ebe0; font-size:0.6rem; line-height:1; }
+.status-bar .time { font-variant-numeric:tabular-nums; }
+
+.nav-links { display:flex; gap:2.4rem; }
+.nav-links a {
+  font-family:'Inter', sans-serif;
+  font-size:0.7rem; font-weight:700;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:#f0ebe0;
+  opacity:0.85; transition:opacity 0.3s;
+}
+.nav-links a:hover { opacity:1; }
+
+/* ── Spline (initial state) ────────────────────────────────────────── */
+#spline-layer {
+  position:fixed; inset:0;
+  width:100vw; height:100vh;
+  z-index:1;
+}
+#spline-layer spline-viewer {
+  width:100%; height:100%; display:block;
+}
+
+/* ── Smoke canvas ──────────────────────────────────────────────────── */
+#smoke-canvas {
+  position:fixed; inset:0;
+  width:100vw; height:100vh;
+  z-index:50;
+  pointer-events:none;
+}
+
+/* ── Gooey morphing title (landing) ───────────────────────────────── */
+.gooey-title {
+  position:fixed;
+  top:28%; left:0; right:0;
+  transform:translateY(-50%);
+  z-index:5;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.gt-svg { position:absolute; width:0; height:0; }
+.gt-stage {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:14rem;
+  filter:url(#threshold);
+}
+.gt-text {
+  position:absolute;
+  display:inline-block;
+  user-select:none;
+  text-align:center;
+  font-family:'Anton', 'Inter', sans-serif;
+  font-weight:400;
+  font-size:clamp(3rem, 9vw, 7.4rem);
+  line-height:1;
+  letter-spacing:0.015em;
+  text-transform:uppercase;
+  color:#1c1814;
+  white-space:nowrap;
+}
+
+/* ── Services list (revealed after smoke completes) ────────────────── */
+#services-list {
+  position:fixed; inset:0;
+  z-index:60;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.55s ease;
+}
+#services-list.visible {
+  opacity:1;
+  pointer-events:auto;
+}
+
+.services-stack {
+  list-style:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0.4rem;
+  transform:translateY(3vh);
+}
+
+.services-stack li {
+  position:relative;
+  font-family:'Anton', 'Inter', sans-serif;
+  font-weight:400;
+  font-size:clamp(3rem, 8.5vw, 7.4rem);
+  line-height:0.95;
+  letter-spacing:0.005em;
+  text-transform:uppercase;
+  color:#f0ebe0;
+  cursor:pointer;
+  transition:opacity 0.25s;
+  white-space:nowrap;
+
+  /* off-screen initial state for the throw-in animation */
+  transform:translateY(120vh);
+  opacity:0;
+  will-change:transform, opacity;
+}
+
+/* When .go is added, each line gets thrown up from the bottom and crashes into place */
+.services-stack.go li {
+  animation:throwCrash 0.85s cubic-bezier(0.16, 1.35, 0.42, 1) forwards;
+}
+.services-stack.go li:nth-child(1) { animation-delay:0ms;   }
+.services-stack.go li:nth-child(2) { animation-delay:110ms; }
+.services-stack.go li:nth-child(3) { animation-delay:220ms; }
+.services-stack.go li:nth-child(4) { animation-delay:330ms; }
+.services-stack.go li:nth-child(5) { animation-delay:440ms; }
+
+@keyframes throwCrash {
+  0%   { transform:translateY(120vh) scaleY(1.05); opacity:0; }
+  10%  { opacity:1; }
+  62%  { transform:translateY(-3.5%) scaleY(1.04); opacity:1; } /* fly past target */
+  72%  { transform:translateY(0) scaleY(0.86); }                /* impact: squash */
+  82%  { transform:translateY(-1.4%) scaleY(1.03); }            /* small bounce */
+  92%  { transform:translateY(0) scaleY(0.97); }                /* tiny settle */
+  100% { transform:translateY(0) scaleY(1); opacity:1; }
+}
+
+.services-stack li .num {
+  position:absolute;
+  left:-1.6rem;
+  top:0.15em;
+  font-family:'Inter', sans-serif;
+  font-size:0.78rem;
+  font-weight:700;
+  letter-spacing:0.05em;
+  color:#f0ebe0;
+  opacity:0.95;
+}
+
+.services-stack:hover li:not(:hover) { opacity:0.45; }
+
+/* ── Hover image ───────────────────────────────────────────────────── */
+#hover-image {
+  position:fixed;
+  top:0; left:0;
+  width:22rem; height:14rem;
+  border-radius:4px;
+  background-size:cover;
+  background-position:center;
+  pointer-events:none;
+  z-index:90;
+  opacity:0;
+  transform:translate(-50%, -50%) rotate(-5deg) scale(0.9);
+  transition:opacity 0.25s ease, transform 0.25s ease;
+  box-shadow:0 30px 60px -10px rgba(0,0,0,0.6);
+}
+#hover-image.visible {
+  opacity:1;
+  transform:translate(-50%, -50%) rotate(-5deg) scale(1);
+}
+
+@media (max-width: 760px) {
+  .status-bar { gap:1rem; font-size:0.6rem; }
+  .nav-links { gap:1.2rem; }
+  .services-stack li { font-size:clamp(2.4rem, 12vw, 4rem); }
+  .services-stack li .num { left:-1.1rem; font-size:0.65rem; }
+  #hover-image { width:14rem; height:9rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="status-bar">
+    <span>COMMITTA, GLOBAL</span>
+    <span class="time" id="clock-time">— —</span>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<div id="spline-layer">
+  <spline-viewer url="https://prod.spline.design/2WjsWDj42GX0K2ai/scene.splinecode"></spline-viewer>
+</div>
+
+<div id="gooey-title" class="gooey-title">
+  <svg class="gt-svg" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="threshold">
+        <feColorMatrix in="SourceGraphic" type="matrix"
+          values="1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 255 -140"/>
+      </filter>
+    </defs>
+  </svg>
+  <div class="gt-stage">
+    <span class="gt-text gt-text-1"></span>
+    <span class="gt-text gt-text-2"></span>
+  </div>
+</div>
+
+<canvas id="smoke-canvas"></canvas>
+
+<section id="services-list" aria-hidden="true">
+  <ul class="services-stack">
+    <li data-image="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=70">
+      <span class="num">01</span>Custom CRMs
+    </li>
+    <li data-image="https://images.unsplash.com/photo-1547658719-da2b51169166?w=900&auto=format&fit=crop&q=70">
+      <span class="num">02</span>Web Design
+    </li>
+    <li data-image="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=900&auto=format&fit=crop&q=70">
+      <span class="num">03</span>AI Integration
+    </li>
+    <li data-image="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&auto=format&fit=crop&q=70">
+      <span class="num">04</span>Course Platforms
+    </li>
+    <li data-image="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=900&auto=format&fit=crop&q=70">
+      <span class="num">05</span>Internal Apps
+    </li>
+  </ul>
+</section>
+
+<div id="hover-image"></div>
+
+<script>
+/* ── Gooey morphing title (vanilla port of the React component) ───── */
+(function () {
+  const text1 = document.querySelector('.gt-text-1');
+  const text2 = document.querySelector('.gt-text-2');
+  if (!text1 || !text2) return;
+
+  const texts = ["Committa's", "Services"];
+  const morphTime = 1;       // seconds
+  const cooldownTime = 0.25; // seconds
+
+  let textIndex = texts.length - 1;
+  let time = new Date();
+  let morph = 0;
+  let cooldown = cooldownTime;
+
+  text1.textContent = texts[textIndex % texts.length];
+  text2.textContent = texts[(textIndex + 1) % texts.length];
+
+  function setMorph(fraction) {
+    text2.style.filter = 'blur(' + Math.min(8 / fraction - 8, 100) + 'px)';
+    text2.style.opacity = (Math.pow(fraction, 0.4) * 100) + '%';
+    fraction = 1 - fraction;
+    text1.style.filter = 'blur(' + Math.min(8 / fraction - 8, 100) + 'px)';
+    text1.style.opacity = (Math.pow(fraction, 0.4) * 100) + '%';
+  }
+  function doCooldown() {
+    morph = 0;
+    text2.style.filter = '';
+    text2.style.opacity = '100%';
+    text1.style.filter = '';
+    text1.style.opacity = '0%';
+  }
+  function doMorph() {
+    morph -= cooldown;
+    cooldown = 0;
+    let fraction = morph / morphTime;
+    if (fraction > 1) {
+      cooldown = cooldownTime;
+      fraction = 1;
+    }
+    setMorph(fraction);
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    const newTime = new Date();
+    const shouldIncrementIndex = cooldown > 0;
+    const dt = (newTime.getTime() - time.getTime()) / 1000;
+    time = newTime;
+    cooldown -= dt;
+    if (cooldown <= 0) {
+      if (shouldIncrementIndex) {
+        textIndex = (textIndex + 1) % texts.length;
+        text1.textContent = texts[textIndex % texts.length];
+        text2.textContent = texts[(textIndex + 1) % texts.length];
+      }
+      doMorph();
+    } else {
+      doCooldown();
+    }
+  }
+  animate();
+})();
+
+/* ── Live clock ──────────────────────────────────────────────────── */
+(function () {
+  const el = document.getElementById('clock-time');
+  function fmtOffset(min) {
+    const sign = min <= 0 ? '+' : '-';
+    const abs = Math.abs(min);
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    return 'GMT' + sign + h + (m ? ':' + String(m).padStart(2, '0') : '');
+  }
+  function tick() {
+    const d = new Date();
+    let hh = d.getHours();
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ampm = hh >= 12 ? 'PM' : 'AM';
+    hh = hh % 12; if (hh === 0) hh = 12;
+    el.textContent = hh + ':' + mm + ' ' + ampm + '  ' + fmtOffset(d.getTimezoneOffset());
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+/* ── Smoke + reveal ──────────────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('smoke-canvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const list = document.getElementById('services-list');
+  const hoverImg = document.getElementById('hover-image');
+  let W = 0, H = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildPuff();
+  }
+
+  const puff = document.createElement('canvas');
+  const pctx = puff.getContext('2d');
+  const PUFF_SIZE = 256;
+  function rebuildPuff() {
+    puff.width = puff.height = PUFF_SIZE;
+    const g = pctx.createRadialGradient(
+      PUFF_SIZE/2, PUFF_SIZE/2, 0,
+      PUFF_SIZE/2, PUFF_SIZE/2, PUFF_SIZE/2
+    );
+    g.addColorStop(0,    'rgba(0,0,0,1)');
+    g.addColorStop(0.5,  'rgba(0,0,0,0.55)');
+    g.addColorStop(1,    'rgba(0,0,0,0)');
+    pctx.fillStyle = g;
+    pctx.fillRect(0, 0, PUFF_SIZE, PUFF_SIZE);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  let particles = [];
+  let running = false;
+  let t = 0;
+  let lastFrameTime = 0;
+  let fading = false;
+  let fadeStart = 0;
+  let revealed = false;
+
+  const DURATION       = 2200;
+  const SPAWN_DURATION = 1400;
+  const PARTICLE_TARGET = 70;
+  const FADE_DURATION  = 600;
+
+  function spawnParticle(elapsed) {
+    const edge = Math.floor(Math.random() * 4);
+    const speed = 0.8 + Math.random() * 1.4;
+    const drift = (Math.random() - 0.5) * 0.5;
+    let x, y, vx, vy;
+    switch (edge) {
+      case 0: x = Math.random() * W; y = H + Math.random() * 40; vx = drift; vy = -speed; break;
+      case 1: x = Math.random() * W; y = -Math.random() * 40;    vx = drift; vy =  speed; break;
+      case 2: x = -Math.random() * 40; y = Math.random() * H;    vx =  speed; vy = drift; break;
+      default: x = W + Math.random() * 40; y = Math.random() * H; vx = -speed; vy = drift; break;
+    }
+    particles.push({
+      x, y, vx, vy,
+      size: 220 + Math.random() * 260,
+      grow: 0.6 + Math.random() * 1.0,
+      born: elapsed,
+      life: 2000 + Math.random() * 1400,
+      alpha: 0.18 + Math.random() * 0.10
+    });
+  }
+
+  const stack = list.querySelector('.services-stack');
+  let exitTimer = null;
+
+  function showServices() {
+    if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
+    if (revealed) return;
+    revealed = true;
+    list.classList.add('visible');
+    list.setAttribute('aria-hidden', 'false');
+    // Reflow trick so the entrance keyframe animation re-triggers each time
+    stack.classList.remove('go');
+    void stack.offsetWidth;
+    stack.classList.add('go');
+  }
+  function hideServices() {
+    if (!revealed) return;
+    revealed = false;
+    list.setAttribute('aria-hidden', 'true');
+    hoverImg.classList.remove('visible');
+    list.classList.remove('visible'); // simple opacity fade-out via the .visible transition
+    if (exitTimer) clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => {
+      stack.classList.remove('go'); // reset so next entrance plays fresh
+      exitTimer = null;
+    }, 600);
+  }
+
+  function frame(now) {
+    if (!running && !fading) return;
+    const dtRaw = lastFrameTime ? (now - lastFrameTime) : 16;
+    const dt = Math.min(dtRaw, 50);
+    lastFrameTime = now;
+
+    if (running) {
+      t += dt;
+      if (t > DURATION) t = DURATION;
+    }
+    const norm = t / DURATION;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const wash = Math.pow(norm, 2.2);
+    if (wash > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,' + wash + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (running && !fading && t < SPAWN_DURATION) {
+      const spawnT = t / SPAWN_DURATION;
+      const desired = Math.floor(spawnT * PARTICLE_TARGET);
+      while (particles.length < desired) spawnParticle(t);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      const k = dt / 16;
+      p.x += p.vx * k;
+      p.y += p.vy * k;
+      p.size += p.grow * k;
+
+      const age = t - p.born;
+      const lt = age / p.life;
+      if (lt >= 1) { particles.splice(i, 1); continue; }
+
+      const fadeIn  = lt < 0.25 ? lt / 0.25 : 1;
+      const fadeOut = lt > 0.85 ? (1 - lt) / 0.15 : 1;
+      ctx.globalAlpha = p.alpha * fadeIn * fadeOut;
+
+      const s = p.size;
+      ctx.drawImage(puff, p.x - s/2, p.y - s/2, s, s);
+    }
+    ctx.globalAlpha = 1;
+
+    if (running && !fading && t >= DURATION) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+      showServices();
+    }
+
+    if (fading) {
+      const fp = (now - fadeStart) / FADE_DURATION;
+      const op = Math.max(0, 1 - fp);
+      canvas.style.opacity = op.toString();
+      if (fp >= 1) {
+        fading = false;
+        running = false;
+        t = 0;
+        particles.length = 0;
+        ctx.clearRect(0, 0, W, H);
+        canvas.style.opacity = '1';
+        lastFrameTime = 0;
+        return;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (fading) {
+      fading = false;
+      t = 0;
+      particles.length = 0;
+      ctx.clearRect(0, 0, W, H);
+      canvas.style.opacity = '1';
+    }
+    if (running || t > 0) return;
+    canvas.style.opacity = '1';
+    running = true;
+    t = 0;
+    lastFrameTime = 0;
+    requestAnimationFrame(frame);
+  }
+
+  function reset() {
+    if (fading) return;
+    if (!running && t === 0) return;
+    hideServices();
+    fading = true;
+    fadeStart = performance.now();
+    if (!lastFrameTime) lastFrameTime = fadeStart;
+    requestAnimationFrame(frame);
+  }
+
+  let lastDirChange = 0;
+  function handleDir(dy) {
+    if (Math.abs(dy) < 1) return;
+    const now = performance.now();
+    if (now - lastDirChange < 30) return;
+    lastDirChange = now;
+    if (dy > 0) start();
+    else reset();
+  }
+
+  window.addEventListener('wheel', (e) => handleDir(e.deltaY), { passive: true });
+
+  let touchStartY = null;
+  window.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (touchStartY == null) return;
+    const dy = touchStartY - e.touches[0].clientY;
+    if (Math.abs(dy) > 6) {
+      handleDir(dy);
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown','PageDown','Space',' '].includes(e.key)) start();
+    else if (['ArrowUp','PageUp'].includes(e.key)) reset();
+  });
+
+  /* ── Hover-reveal images on services list ─────────────────────── */
+  const items = document.querySelectorAll('.services-stack li');
+  let activeUrl = null;
+
+  items.forEach(item => {
+    const url = item.dataset.image;
+    // preload
+    const pre = new Image(); pre.src = url;
+
+    item.addEventListener('mouseenter', () => {
+      activeUrl = url;
+      hoverImg.style.backgroundImage = 'url("' + url + '")';
+      hoverImg.classList.add('visible');
+    });
+    item.addEventListener('mouseleave', () => {
+      activeUrl = null;
+      hoverImg.classList.remove('visible');
+    });
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!activeUrl) return;
+    hoverImg.style.left = e.clientX + 'px';
+    hoverImg.style.top  = e.clientY + 'px';
+  });
+})();
+</script>
+
+</body>
+</html>
